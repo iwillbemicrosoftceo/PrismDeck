@@ -5,6 +5,7 @@
   cmark,
   extra-cmake-modules,
   gamemode,
+  SDL2,
   jdk17,
   kdePackages,
   libnbtplusplus,
@@ -78,7 +79,8 @@ stdenv.mkDerivation {
     tomlplusplus
     zlib
   ]
-  ++ lib.optional stdenv.hostPlatform.isLinux gamemode;
+  ++ lib.optional stdenv.hostPlatform.isLinux gamemode
+  ++ lib.optional stdenv.hostPlatform.isLinux SDL2;
 
   cmakeFlags = [
     # downstream branding
