@@ -72,6 +72,7 @@ QString typeToString(ControllerManager::ControllerType type)
     }
 }
 
+#ifdef Q_OS_LINUX
 ControllerManager::ControllerType stringToType(const QString& s)
 {
     if (s == QLatin1String("playstation"))
@@ -83,7 +84,6 @@ ControllerManager::ControllerType stringToType(const QString& s)
     return ControllerManager::ControllerType::Xbox;
 }
 
-#ifdef Q_OS_LINUX
 bool isOfficialController(const QString& lowerName, SDL_GameControllerType sdlType, ControllerManager::ControllerType& outType)
 {
     if (lowerName.contains(QLatin1String("valve")) || lowerName.contains(QLatin1String("steam deck")) ||

@@ -19,11 +19,17 @@ jobs:
       packages: write
     with:
       build-type: Release
-      environment: Release
+    secrets: inherit
+
+  build_linux_packages:
+    name: Build Linux Distro Packages
+    uses: ./.github/workflows/linux-packages.yml
+    permissions:
+      contents: read
     secrets: inherit
 
   create_release:
-    needs: build_release
+    needs: [build_release, build_linux_packages]
     permissions:
       contents: write
     runs-on: ubuntu-slim
@@ -98,11 +104,14 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ github.ref }}
-          name: Prism Launcher ${{ env.VERSION }}
-          draft: true
+          name: PrismDeck ${{ env.VERSION }}
+          draft: false
           prerelease: false
-          fail_on_unmatched_files: true
+          fail_on_unmatched_files: false
           files: |
+            PrismDeck-Linux-Packages-x86_64/*
+            PrismDeck-Linux-Packages-aarch64/*
+            PrismDeck-Flatpak-x86_64/*
             PrismLauncher-Linux-x86_64.AppImage
             PrismLauncher-Linux-x86_64.AppImage.zsync
             PrismLauncher-Linux-aarch64.AppImage
