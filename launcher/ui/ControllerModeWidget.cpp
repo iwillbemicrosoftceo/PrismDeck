@@ -46,7 +46,7 @@ namespace {
 class InstanceCardWidget : public QFrame {
    public:
     explicit InstanceCardWidget(BaseInstance* inst, bool inSteam, bool selected, QWidget* parent = nullptr)
-        : QFrame(parent), m_instance(inst)
+        : QFrame(parent)
     {
         setFixedSize(196, 174);
         setCursor(Qt::PointingHandCursor);
@@ -116,9 +116,6 @@ class InstanceCardWidget : public QFrame {
             onDoubleClick();
         QFrame::mouseDoubleClickEvent(ev);
     }
-
-   private:
-    BaseInstance* m_instance = nullptr;
 };
 
 }  // namespace

@@ -83,6 +83,7 @@ ControllerManager::ControllerType stringToType(const QString& s)
     return ControllerManager::ControllerType::Xbox;
 }
 
+#ifdef Q_OS_LINUX
 bool isOfficialController(const QString& lowerName, SDL_GameControllerType sdlType, ControllerManager::ControllerType& outType)
 {
     if (lowerName.contains(QLatin1String("valve")) || lowerName.contains(QLatin1String("steam deck")) ||
@@ -110,6 +111,7 @@ bool isOfficialController(const QString& lowerName, SDL_GameControllerType sdlTy
     }
     return false;
 }
+#endif
 
 }  // namespace
 
@@ -117,6 +119,7 @@ ControllerManager::ControllerManager(MainWindow* mainWindow, QObject* parent) : 
 {
     qApp->installEventFilter(this);
     m_modeSwitchTimer.start();
+#ifdef Q_OS_LINUX
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "0");
     if (SDL_Init(SDL_INIT_GAMECONTROLLER | SDL_INIT_JOYSTICK) == 0) {
         m_sdlInitialized = true;
@@ -132,15 +135,18 @@ ControllerManager::ControllerManager(MainWindow* mainWindow, QObject* parent) : 
         connect(&m_pollTimer, &QTimer::timeout, this, &ControllerManager::pollSdlEvents);
         m_pollTimer.start(16);
     }
+#endif
 }
 
 ControllerManager::~ControllerManager()
 {
     closeController();
+#ifdef Q_OS_LINUX
     if (m_sdlInitialized) {
         SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER | SDL_INIT_JOYSTICK);
         m_sdlInitialized = false;
     }
+#endif
 }
 
 ControllerManager::ButtonIcons ControllerManager::buttonIcons() const
@@ -169,6 +175,7 @@ ControllerManager::ButtonIcons ControllerManager::buttonIcons() const
 
 void ControllerManager::openController(int deviceIndex)
 {
+#ifdef Q_OS_LINUX
     if (m_controller)
         return;
 
@@ -200,14 +207,19 @@ void ControllerManager::openController(int deviceIndex)
     }
 
     refreshActionBar();
+#else
+    Q_UNUSED(deviceIndex);
+#endif
 }
 
 void ControllerManager::closeController()
 {
+#ifdef Q_OS_LINUX
     if (m_controller) {
         SDL_GameControllerClose(m_controller);
         m_controller = nullptr;
     }
+#endif
     m_instanceId = -1;
     if (m_type != ControllerType::None) {
         m_type = ControllerType::None;
@@ -350,6 +362,7 @@ void ControllerManager::refreshActionBar()
 
 void ControllerManager::pollSdlEvents()
 {
+#ifdef Q_OS_LINUX
     if (!m_sdlInitialized)
         return;
 
@@ -387,6 +400,7 @@ void ControllerManager::pollSdlEvents()
                 break;
         }
     }
+#endif
 }
 
 void ControllerManager::sendKey(Qt::Key key, Qt::KeyboardModifiers mods)
@@ -639,6 +653,7 @@ void ControllerManager::navigatePopup(int dx, int dy)
 
 void ControllerManager::handleControllerButton(int button, bool pressed)
 {
+#ifdef Q_OS_LINUX
     if (!pressed) {
         if (button == SDL_CONTROLLER_BUTTON_A) {
             if (auto* holdBtn = qobject_cast<HoldToQuitButton*>(QApplication::focusWidget())) {
@@ -810,10 +825,15 @@ void ControllerManager::handleControllerButton(int button, bool pressed)
         default:
             break;
     }
+#else
+    Q_UNUSED(button);
+    Q_UNUSED(pressed);
+#endif
 }
 
 void ControllerManager::handleControllerAxis(int axis, int value)
 {
+#ifdef Q_OS_LINUX
     if (axis < 0 || axis >= static_cast<int>(m_axisDir.size()))
         return;
 
@@ -858,4 +878,8 @@ void ControllerManager::handleControllerAxis(int axis, int value)
         navigatePopup(0, dir);
     else if (axis == SDL_CONTROLLER_AXIS_RIGHTY)
         scrollFocusedView(dir);
+#else
+    Q_UNUSED(axis);
+    Q_UNUSED(value);
+#endif
 }

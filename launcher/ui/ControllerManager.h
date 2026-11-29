@@ -84,18 +84,20 @@ class ControllerManager : public QObject {
     void hideBar();
 
     MainWindow* m_mainWindow = nullptr;
+#ifdef Q_OS_LINUX
     _SDL_GameController* m_controller = nullptr;
-    int m_instanceId = -1;
     QTimer m_pollTimer;
     QElapsedTimer m_axisTimer;
-    QElapsedTimer m_modeSwitchTimer;
     std::array<int, 8> m_axisDir{};
+    bool m_sdlInitialized = false;
+#endif
+    int m_instanceId = -1;
+    QElapsedTimer m_modeSwitchTimer;
     ControllerType m_type = ControllerType::None;
     QString m_deviceName;
     QWidget* m_promptBar = nullptr;
     QHBoxLayout* m_promptLayout = nullptr;
     QPointer<HoldToQuitButton> m_activeHoldBtn;
     bool m_onboardingOpen = false;
-    bool m_sdlInitialized = false;
     bool m_sendingSyntheticKey = false;
 };
