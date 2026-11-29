@@ -1,0 +1,32 @@
+<RCC>
+    <qresource prefix="/modern">
+        <file>chevron-up-dark.svg</file>
+        <file>chevron-down-dark.svg</file>
+        <file>chevron-up-light.svg</file>
+        <file>chevron-down-light.svg</file>
+        <file>controllers/nin_a.svg</file>
+        <file>controllers/nin_b.svg</file>
+        <file>controllers/nin_l.svg</file>
+        <file>controllers/nin_minus.svg</file>
+        <file>controllers/nin_plus.svg</file>
+        <file>controllers/nin_r.svg</file>
+        <file>controllers/nin_x.svg</file>
+        <file>controllers/nin_y.svg</file>
+        <file>controllers/ps_circle.svg</file>
+        <file>controllers/ps_cross.svg</file>
+        <file>controllers/ps_l1.svg</file>
+        <file>controllers/ps_options.svg</file>
+        <file>controllers/ps_r1.svg</file>
+        <file>controllers/ps_share.svg</file>
+        <file>controllers/ps_square.svg</file>
+        <file>controllers/ps_triangle.svg</file>
+        <file>controllers/xbox_a.svg</file>
+        <file>controllers/xbox_b.svg</file>
+        <file>controllers/xbox_lb.svg</file>
+        <file>controllers/xbox_menu.svg</file>
+        <file>controllers/xbox_rb.svg</file>
+        <file>controllers/xbox_view.svg</file>
+        <file>controllers/xbox_x.svg</file>
+        <file>controllers/xbox_y.svg</file>
+    </qresource>
+</RCC>
