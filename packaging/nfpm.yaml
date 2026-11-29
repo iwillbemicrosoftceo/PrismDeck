@@ -1,0 +1,77 @@
+name: "prismdeck"
+arch: "${NFPM_ARCH}"
+platform: "linux"
+version: "${NFPM_VERSION}"
+section: "games"
+priority: "optional"
+maintainer: "PrismDeck <prismdeck@users.noreply.github.com>"
+description: |
+  PrismDeck - Steam-integrated & controller-first Minecraft launcher.
+  A fork of Prism Launcher featuring direct Steam library integration,
+  SDL2 Big Picture controller mode, on-screen keyboard, and Modern themes.
+homepage: "https://github.com/iwillbemicrosoftceo/PrismDeck"
+license: "GPL-3.0-only"
+contents:
+  - src: ./pkg-root/usr/
+    dst: /usr/
+overrides:
+  deb:
+    depends:
+      - libc6
+      - libstdc++6
+      - libqt6core6t64 | libqt6core6
+      - libqt6gui6
+      - libqt6widgets6
+      - libqt6network6
+      - libqt6networkauth6
+      - libqt6xml6
+      - libqt6concurrent6
+      - libqt6core5compat6
+      - libqt6svg6
+      - libqt6dbus6
+      - libquazip1-qt6-1t64 | libquazip1-qt6-1
+      - libcmark0.30.2 | libcmark0.30.0
+      - libarchive13t64 | libarchive13
+      - libsdl2-2.0-0
+      - libgamemode0
+      - libqrencode4
+      - zlib1g
+  rpm:
+    depends:
+      - qt6-qtbase
+      - qt6-qtbase-gui
+      - qt6-qt5compat
+      - qt6-qtsvg
+      - qt6-qtnetworkauth
+      - quazip-qt6
+      - cmark
+      - libarchive
+      - SDL2
+      - gamemode
+      - qrencode-libs
+      - zlib
+  archlinux:
+    depends:
+      - qt6-base
+      - qt6-5compat
+      - qt6-svg
+      - qt6-networkauth
+      - quazip-qt6
+      - cmark
+      - libarchive
+      - sdl2
+      - gamemode
+      - qrencode
+      - zlib
+  apk:
+    depends:
+      - qt6-qtbase
+      - qt6-qt5compat
+      - qt6-qtsvg
+      - qt6-qtnetworkauth
+      - quazip
+      - cmark
+      - libarchive
+      - sdl2
+      - qrencode
+      - zlib

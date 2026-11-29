@@ -1,0 +1,93 @@
+name: Linux Packages (deb, rpm, Arch, Alpine, Flatpak)
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  distro-packages:
+    name: Package (${{ matrix.arch-name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch-name: x86_64
+            nfpm-arch: amd64
+          - os: ubuntu-24.04-arm
+            arch-name: aarch64
+            nfpm-arch: arm64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake ninja-build g++ extra-cmake-modules pkg-config scdoc \
+            qt6-base-dev qt6-5compat-dev qt6-networkauth-dev qt6-svg-dev \
+            zlib1g-dev libquazip1-qt6-dev libtomlplusplus-dev \
+            cmark libcmark-dev gamemode-dev libqrencode-dev libarchive-dev libsdl2-dev
+
+      - name: Build & stage install
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j"$(nproc)"
+          mkdir -p pkg-root
+          DESTDIR="$PWD/pkg-root" cmake --install build --prefix /usr
+          ln -sf prismlauncher pkg-root/usr/bin/prismdeck
+
+      - name: Install nFPM
+        uses: goreleaser/nfpm-action@v2
+        with:
+          version: latest
+
+      - name: Build deb, rpm, pkg.tar.zst, and apk
+        env:
+          NFPM_ARCH: ${{ matrix.nfpm-arch }}
+          NFPM_VERSION: "11.1.1"
+        run: |
+          mkdir -p dist
+          nfpm package -f packaging/nfpm.yaml -p deb -t dist/
+          nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
+          nfpm package -f packaging/nfpm.yaml -p archlinux -t dist/
+          nfpm package -f packaging/nfpm.yaml -p apk -t dist/
+          ls -lh dist/
+
+      - name: Upload distro packages
+        uses: actions/upload-artifact@v6
+        with:
+          name: PrismDeck-Linux-Packages-${{ matrix.arch-name }}
+          path: dist/*
+
+  flatpak:
+    name: Flatpak (x86_64)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Setup Flatpak
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: PrismDeck.flatpak
+          manifest-path: packaging/flatpak/org.prismlauncher.PrismLauncher.yml
+
+      - name: Upload Flatpak bundle
+        uses: actions/upload-artifact@v6
+        with:
+          name: PrismDeck-Flatpak-x86_64
+          path: PrismDeck.flatpak
